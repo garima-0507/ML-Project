@@ -5,14 +5,19 @@ application = Flask(__name__)
 app=application
 
 ## import ridge regressor and standard scaler pickle
+## Used trained RRM and the scaler using pickle-don't need to retrain model everytime.
 ridge_model=pickle.load(open('models/ridge.pkl','rb'))
 scaler=pickle.load(open('models/scaler.pkl','rb'))
 
+# Renders homepage
 @app.route("/")
 def index():
     return render_template("home.html")
 
+# Handle input from the form
 @app.route('/predictdata',methods=['GET','POST'])
+
+# Collect users input
 def predict_datapoint():
     if request.method=="POST":
             try:
@@ -26,6 +31,7 @@ def predict_datapoint():
                 Classes = float(request.form.get('Classes')or 0)
                 Region = float(request.form.get('Region')or 0) 
 
+                # Before prediction, scaled input data using StandardScaler
                 new_data_scaled=scaler.transform([[Temperature,RH,Ws,Rain,FFMC,DMC,ISI,Classes,Region]])
                 result=ridge_model.predict(new_data_scaled)
 
@@ -33,7 +39,7 @@ def predict_datapoint():
                                        
             except:
                  return "Invalid Input"
-            
+        
     else:
                 return render_template('home.html')
 
